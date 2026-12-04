@@ -21,13 +21,12 @@ readline(int fd, char *buf, size_t __nbyte, off_t *offset) {
 
     // reposition offset every call
     if ((nch = lseek(fd, *offset, SEEK_SET)) != -1) {
+        // use read and modify the buff
         nch = read(fd, buf, __nbyte);
-        // debug
-        printf("offset: %lu", nch);
     }
 
     if (nch == -1) {
-        fprintf(stderr, "error: lseek or read doesn't work lol");
+        fprintf(stderr, "error: lseek or read doesn't work lol\n");
         return nch;
     }
 
@@ -35,13 +34,15 @@ readline(int fd, char *buf, size_t __nbyte, off_t *offset) {
     ssize_t ix = 0;
     char *p = buf;
 
-    // searching for '\n'
+    // searching for '\n' and replace it with '\0'
+    // p++ is just move pointer
     while (ix < nch && *p != '\n') p++, ix++;
+    *p = 0;
 
     // means newline not found
     if (ix == nch) {
         *offset += nch;
-        return nch < __nbyte ? nch : 0;
+        return nch < (ssize_t)__nbyte ? nch : 0;
     }
 
     // set the offset where '\n' belong
@@ -87,6 +88,7 @@ main(int argc, char *argv[]) {
         }
 
         printf("%s\n", r);
+        printf("how many byte: %d\n", rc);
     }
 
     close(fd);
