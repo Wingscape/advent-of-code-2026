@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <fcntl.h>
+#include "hashmap.h"
 
 void
 usage(char *prog) {
