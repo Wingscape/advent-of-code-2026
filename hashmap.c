@@ -58,6 +58,18 @@ l_print(node_t *head) {
 }
 
 void
+l_free(node_t *head) {
+    node_t *current = head;
+    node_t *next = NULL;
+
+    while (current != NULL) {
+        next = current->next;
+        free(current);
+        current = next;
+    }
+}
+
+void
 h_put(node_t **buckets, int key, int value) {
     int index = key % BASE_MOD;
     int arr[] = {key, value};
@@ -74,6 +86,15 @@ void
 h_print(node_t **buckets) {
     for (int i = 0; i < BASE_MOD; i++) {
         l_print(buckets[i]);
+    }
+}
+
+void
+h_free(node_t **buckets) {
+    for (int i = 0; i < BASE_MOD; i++) {
+        if (buckets[i] != NULL) {
+            l_free(buckets[i]);
+        }
     }
 }
 

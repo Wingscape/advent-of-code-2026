@@ -11,5 +11,6 @@ typedef struct __node_t {
 void h_put(node_t **buckets, int key, int value);
 int h_get(node_t **buckets, int key);
 void h_print(node_t **buckets);
+void h_free(node_t **buckets);
 
 #endif
