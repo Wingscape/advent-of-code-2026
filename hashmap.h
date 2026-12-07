@@ -1,7 +1,7 @@
 // include guard
 #ifndef __common_h__
 #define __common_h__
-#define BASE_MOD 769
+#define BASE_MOD 997
 
 typedef struct __node_t {
     int data[2];

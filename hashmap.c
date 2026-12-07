@@ -30,10 +30,10 @@ l_push(node_t **head, int data[2]) {
     }
 }
 
-signed int
+int
 l_get(node_t *head, int key) {
     node_t *current = head;
-    signed int result = -1;
+    int result = 0;
 
     while (current != NULL) {
         if (current->data[0] == key) {
@@ -77,14 +77,14 @@ h_print(node_t **buckets) {
     }
 }
 
-int
-main(void) {
-    // for future: accept char for key
-    node_t *buckets[BASE_MOD] = {NULL};
-    h_put(buckets, 1, 9);
-    h_put(buckets, 2, 8);
-    h_put(buckets, 3, 7);
-    printf("1 is equal to? %d\n", h_get(buckets, 1));
+// int
+// main(void) {
+//     // for future: accept char for key
+//     node_t *buckets[BASE_MOD] = {NULL};
+//     h_put(buckets, 1, 9);
+//     h_put(buckets, 2, 8);
+//     h_put(buckets, 3, 7);
+//     printf("1 is equal to? %d\n", h_get(buckets, 1));
 
-    return 0;
-}
+//     return 0;
+// }

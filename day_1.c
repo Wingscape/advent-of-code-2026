@@ -72,6 +72,7 @@ main(int argc, char *argv[]) {
         exit(1);
     }
 
+    node_t *buckets[BASE_MOD] = {NULL};
     off_t offset = 0;
     char r[10];
     int rc;
@@ -88,10 +89,48 @@ main(int argc, char *argv[]) {
             exit(1);
         }
 
-        printf("%s\n", r);
-        printf("how many byte: %d\n", rc);
+        char *invalid;
+        long val = strtol(r, &invalid, 10);
+
+        if (invalid == r) {
+            printf("no digits\n");
+        } else {
+            h_put(
+                buckets,
+                (int)val,
+                h_get(buckets, (int)val) + 1
+            );
+        }
     }
 
+    int a, b, c;
+    a = b = c = 0;
+
+    int key_a, key_b, key_c;
+    key_a = key_b = key_c = 0;
+
+    for (int i = 0; i < BASE_MOD; i++) {
+        if (buckets[i] != NULL) {
+            int num = h_get(buckets, i);
+
+            if (a < num) {
+                a = num;
+                key_a = i;
+            } else if (b < num) {
+                b = num;
+                key_b = i;
+            } else if (c < num) {
+                c = num;
+                key_c = i;
+            } else {
+                continue;
+            }
+        }
+    }
+
+    printf("a: %d, b: %d, c: %d\n", a, b, c);
+    printf("key_a: %d, key_b: %d, key_c: %d\n", key_a, key_b, key_c);
+    printf("result: %d\n", (key_a * key_b * key_c));
     close(fd);
     return 0;
 }
