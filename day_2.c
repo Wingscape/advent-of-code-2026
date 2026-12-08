@@ -3,11 +3,37 @@
 #include <string.h>
 #include <stdlib.h>
 #include <fcntl.h>
+#include "hashmap.h"
 
 void
 usage(char *prog) {
     fprintf(stderr, "usage: %s i for input filename\n", prog);
     exit(1);
+}
+
+int
+compare(const void *a, const void *b) {
+    char x = *(const char *)a;
+    char y = *(const char *)b;
+    node_t *buckets[BASE_MOD] = {NULL};
+
+    h_put(buckets, 'r', 0);
+    h_put(buckets, 'v', 1);
+    h_put(buckets, 'b', 2);
+    h_put(buckets, 'g', 3);
+    h_put(buckets, 'y', 4);
+    h_put(buckets, 'o', 5);
+    h_put(buckets, '\0', 6);
+
+    if (h_get(buckets, x) < h_get(buckets, y)) {
+        return -1;
+    }
+
+    if (h_get(buckets, x) > h_get(buckets, y)) {
+        return 1;
+    }
+
+    return 0;
 }
 
 int
@@ -65,6 +91,37 @@ main(int argc, char *argv[]) {
         }
     }
 
+    printf("\n");
+    printf("part 1\n");
     printf("distance: %d\n", distance);
+
+    qsort(r, 1003, sizeof(r[0]), compare);
+    distance = 0;
+    i = 1;
+    j = 0;
+
+    while (1) {
+        // end of line
+        if (r[j] == '\0') {
+            break;
+        }
+
+        if (waypoints[i] == r[j]) {
+            j++;
+        }
+
+        printf("%c", r[j]);
+        distance++;
+        i++;
+
+        if (i == 6) {
+            i = 0;
+        }
+    }
+
+    printf("\n");
+    printf("part 2\n");
+    printf("distance: %d\n", distance);
+
     return 0;
 }
