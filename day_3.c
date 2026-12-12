@@ -38,12 +38,12 @@ main(int argc, char *argv[]) {
     int trees[NUM_1][30] = {0};
     off_t offset = 0;
 
-    char r[142];
+    char r[NUM_1 + 1];
     int rc;
     int i = 0;
 
     while (1) {
-        rc = readline(fd, r, 142, &offset);
+        rc = readline(fd, r, NUM_1 + 1, &offset);
 
         if (rc == 0) {
             break;
@@ -152,14 +152,24 @@ main(int argc, char *argv[]) {
     // 4, 0, 0,
 
     int n_rect = 0;
+    char visual_rect[NUM_1][NUM_1] ;
+    i = 0;
+
+    while (i < NUM_1) {
+        int k = 0;
+        while (k < NUM_1) {
+            visual_rect[i][k] = '.';
+            k++;
+        }
+        i++;
+    }
 
     for (int j = 0; j < NUM_1; j++) {
-        int combination[NUM_1][2] = {0};
+        int combination[NUM_1 * NUM_1][2] = {0};
         int i_comb = 0;
 
         for (int k = j + 1; k < NUM_1; k++) {
             int count = 0;
-            // bool is_rect = false;
 
             for (int m = 0; m < 30; m++) {
                 if (trees[j][m] == 0) {
@@ -173,34 +183,26 @@ main(int argc, char *argv[]) {
                         break;
                     }
 
-                    for (int q = 0; q < NUM_1; q++) {
-                        if (combination[q][0] == k && combination[q][1] == trees[k][n]) {
-                            pass = true;
-                            printf("comb 0: %d, comb 1: %d\n", combination[q][0], combination[q][1]);
-                            break;
-                        }
-                    }
-
-                    if (pass) {
-                        continue;
-                    }
-
                     printf("%d, %d\n", trees[j][m], trees[k][n]);
                     printf("j: %d, m: %d, k: %d, n: %d\n", j, m, k, n);
                     int jump = 0;
                     int jump_col = 0;
 
-                    if (trees[k][n] >= trees[j][m]) {
+                    if (trees[k][n] > trees[j][m]) {
                         jump = j + trees[k][n] - trees[j][m];
                         jump_col = trees[k][n] - (trees[k][n] - trees[j][m]) - (k - j);
-                    } else {
+                    } else if (trees[k][n] < trees[j][m]) {
                         jump = j + trees[j][m] - trees[k][n];
+                        jump_col = trees[j][m] + k - j;
+                    } else {
+                        // means normal
+                        jump = j + trees[k][n] - trees[j][m];
                         jump_col = trees[j][m] + k - j;
                     }
 
-
                     if (jump >= NUM_1) {
-                        break;
+                        count = 0;
+                        continue;
                     }
 
                     printf("jump: %d\n", jump);
@@ -219,13 +221,28 @@ main(int argc, char *argv[]) {
                         }
                     }
 
+                    if (trees[k][n] != trees[j][m]) {
+                        for (int q = 0; q < NUM_1 * NUM_1; q++) {
+                            if (combination[q][0] == k && combination[q][1] == trees[k][n]) {
+                                pass = true;
+                                printf("comb 0: %d, comb 1: %d\n", combination[q][0], combination[q][1]);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (pass) {
+                        continue;
+                    }
+
                     int jump_2 = jump + k - j;
                     int jump_col_2 = trees[k][n] + (jump_col - trees[j][m]);
                     printf("second jump: %d\n", jump_2);
                     printf("second jump_col: %d\n", jump_col_2);
 
                     if (jump_2 >= NUM_1) {
-                        break;
+                        count = 0;
+                        continue;
                     }
 
                     for (int p = 0; p < 30; p++) {
@@ -241,27 +258,69 @@ main(int argc, char *argv[]) {
                         }
                     }
 
+                    printf("count: %d\n", count);
+
                     if (count == 2) {
                         printf("rect?\n");
                         n_rect++;
-                        count = 0;
-                        combination[i_comb][0] = k;
-                        combination[i_comb][1] = trees[k][n];
-                        i_comb++;
-                        combination[i_comb][0] = jump;
-                        combination[i_comb][1] = jump_col;
-                        i_comb++;
-                        combination[i_comb][0] = jump_2;
-                        combination[i_comb][1] = jump_col_2;
+                        if (trees[k][n] != trees[j][m]) {
+                            combination[i_comb][0] = k;
+                            combination[i_comb][1] = trees[k][n];
+                            i_comb++;
+                            combination[i_comb][0] = jump;
+                            combination[i_comb][1] = jump_col;
+                            i_comb++;
+                            combination[i_comb][0] = jump_2;
+                            combination[i_comb][1] = jump_col_2;
+                            i_comb++;
+                        }
+                        visual_rect[j][trees[j][m] - 1] = '#';
+                        visual_rect[k][trees[k][n] - 1] = '#';
+                        visual_rect[k][trees[k][n] - 1] = '#';
+                        visual_rect[jump][jump_col - 1] = '#';
+                        visual_rect[jump_2][jump_col_2 - 1] = '#';
+
+                        for (int a = 0; a < NUM_1; a++) {
+                            for (int b = 0; b < NUM_1; b++) {
+                                printf("%c", visual_rect[a][b]);
+                            }
+                            printf("\n");
+                        }
+                        i = 0;
+
+                        while (i < NUM_1) {
+                            int k = 0;
+                            while (k < NUM_1) {
+                                visual_rect[i][k] = '.';
+                                k++;
+                            }
+                            i++;
+                        }
+                        sleep(1);
                     }
+
+                    count = 0;
                 }
             }
-
-            // if (is_rect) {
-            //     printf("break\n");
-            //     break;
-            // }
         }
+
+        // for (int a = 0; a < NUM_1; a++) {
+        //     for (int b = 0; b < NUM_1; b++) {
+        //         printf("%c", visual_rect[a][b]);
+        //     }
+        //     printf("\n");
+        // }
+        // i = 0;
+
+        // while (i < NUM_1) {
+        //     int k = 0;
+        //     while (k < NUM_1) {
+        //         visual_rect[i][k] = '.';
+        //         k++;
+        //     }
+        //     i++;
+        // }
+        // sleep(2);
     }
 
     printf("number of rectangles: %d\n", n_rect);
